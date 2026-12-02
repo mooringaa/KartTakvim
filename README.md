@@ -14,12 +14,16 @@ SwiftUI app with local notifications for credit-card due dates. Turkish + Englis
 
 **Option B, XcodeGen:** `brew install xcodegen && xcodegen`, then open `KartTakvim.xcodeproj`.
 
+## Project layout
+- `KartTakvim/` app, `KartTakvimWidget/` widget extension, `Shared/` code used by both.
+
 ## Features
 - Language: System / Türkçe / English (Settings or first launch).
 - Up to 10 cards, any dates: due day 1–31 or "last day", optional statement day, rule/amount text, active toggle.
 - First launch: start empty or with 6 editable sample cards.
 - Payment notifications: **Daily** summary, or **Before + on day**, at your chosen time.
 - **Xcode reinstall reminder**: reads the real expiry date of the app's signing profile and notifies you 5 min (or 30 min / 1 h / 1 day) before it. With a free Apple ID that's every 7 days. After reinstalling, the new date is picked up automatically.
+- **3 widgets:** *Next Payment* (small/medium), *Upcoming Payments* (medium/large) and *Lock Screen* (circular/rectangular/inline). Card data is shared with the widgets through the App Group `group.com.karttakvim.app.q7m3x9`.
 - Weekend / Turkish public holiday shift (religious holidays for 2026–2027 are in `PaymentCalendar.swift`).
 - Payment window (statement + 1 day → due date) and a warning if a reminder fires before the statement.
 

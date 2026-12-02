@@ -1,11 +1,10 @@
 import Foundation
 import SwiftUI
+import WidgetKit
 
 @MainActor
 final class AppStore: ObservableObject {
     private enum Keys {
-        static let cards = "cards.v2"
-        static let settings = "settings.v2"
         static let onboarded = "onboarded.v2"
     }
 
@@ -22,14 +21,13 @@ final class AppStore: ObservableObject {
     @Published private(set) var provisioning = ProvisioningInfo.current()
 
     init() {
-        let d = UserDefaults.standard
-        let s = d.data(forKey: Keys.settings)
-            .flatMap { try? JSONDecoder().decode(AppSettings.self, from: $0) } ?? AppSettings()
+        let s = SharedStore.loadSettings() ?? AppSettings()
         L10n.language = s.language
         settings = s
-        cards = d.data(forKey: Keys.cards)
-            .flatMap { try? JSONDecoder().decode([CreditCard].self, from: $0) } ?? []
-        needsOnboarding = !d.bool(forKey: Keys.onboarded)
+        cards = SharedStore.loadCards() ?? []
+        needsOnboarding = !UserDefaults.standard.bool(forKey: Keys.onboarded)
+        // Copy any data saved before widgets existed into the shared App Group
+        SharedStore.save(cards: cards, settings: s)
     }
 
     var canAddCard: Bool { cards.count < CreditCard.maxCount }
@@ -66,6 +64,7 @@ final class AppStore: ObservableObject {
             authorized = await NotificationManager.shared.requestAuthorization()
         }
         await reschedule()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     func reschedule() async {
@@ -75,9 +74,8 @@ final class AppStore: ObservableObject {
     }
 
     private func persistAndReschedule() {
-        let d = UserDefaults.standard
-        d.set(try? JSONEncoder().encode(cards), forKey: Keys.cards)
-        d.set(try? JSONEncoder().encode(settings), forKey: Keys.settings)
+        SharedStore.save(cards: cards, settings: settings)
+        WidgetCenter.shared.reloadAllTimelines()
         Task { await reschedule() }
     }
 }
